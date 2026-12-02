@@ -7,6 +7,7 @@ App in italiano, solo Android, distribuita come APK da installare a mano (niente
 ## Cosa fa
 
 - **Esercizi** con immagine (foto o icona), ripetizioni × tenuta, riposo tra le ripetizioni e un minimo di volte al giorno.
+- **Riordino** degli esercizi in Home: tieni premuto un riquadro e trascinalo dove vuoi.
 - **Timer**:
   - 3 s per prepararsi, poi tenuta → riposo → tenuta, con un beep a ogni cambio e un suono finale. Il beep parte leggermente in anticipo, con un valore regolabile nelle Impostazioni, per compensare il ritardo dell'audio Android.
   - **Pausa** con *Continua*, *Ricomincia ripetizione*, *Termina e salva* (registra quanto fatto e quanto mancava) e *Annulla* (scarta).
@@ -17,7 +18,7 @@ App in italiano, solo Android, distribuita come APK da installare a mano (niente
   - Calendario del mese con un pallino per giorno: verde se il minimo è raggiunto, arancione se fatto in parte, rosso se saltato, grigio se in pausa.
   - Serie di giorni consecutivi e riquadri del giorno scelto.
 - **Andamento** per esercizio, in tre viste:
-  - *Giorno*: le sessioni su una striscia oraria.
+  - *Giorno*: le sessioni su una striscia oraria, con il dolore modificabile e un cestino per eliminare una sessione registrata per errore.
   - *Settimana* e *Mese*: barre per giorno con la linea del minimo.
 - **Riepilogo** in testo da condividere (per esempio con il fisioterapista) sugli ultimi 7 o 30 giorni.
 - **Pausa degli esercizi**, uno alla volta o tutti insieme: i giorni in pausa non contano come saltati.
