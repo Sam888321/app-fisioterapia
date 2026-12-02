@@ -165,14 +165,14 @@ export default function Home() {
         {attivi.length === 0 && (
           <Text style={s.vuoto}>{inPausaOggi.length ? 'Tutti gli esercizi sono in pausa' : 'Nessun esercizio. Aggiungine uno con +'}</Text>
         )}
-        <View ref={griglia} onTouchMove={muovi} onTouchEnd={finisci} onTouchCancel={finisci}>
-          {Array.from({ length: Math.ceil(visibili.length / 2) }, (_, i) => (
-            <View key={i} style={s.riga}>{visibili.slice(i * 2, i * 2 + 2).map((e, j) => card(e, false, i === 0 && j === 0))}</View>
-          ))}
+        {/* Un solo contenitore che va a capo (non righe separate): spostando un riquadro in un'altra riga
+            React lo ricreerebbe, e Android smetterebbe di mandare i tocchi del dito che lo tiene. */}
+        <View ref={griglia} style={s.griglia} onTouchStart={finisci} onTouchMove={muovi} onTouchEnd={finisci} onTouchCancel={finisci}>
+          {visibili.map((e, i) => card(e, false, i === 0))}
           {trascinato && trascina && (
             <View
               pointerEvents="none"
-              style={[s.card, s.sollevato, { width: (trascina.w - 12) / 2, left: trascina.x - (trascina.w - 12) / 4, top: trascina.y - trascina.h / 2 }]}
+              style={[s.card, s.sollevato, { width: trascina.w * 0.48, left: trascina.x - trascina.w * 0.24, top: trascina.y - trascina.h / 2 }]}
             >
               {contenuto(trascinato)}
             </View>
@@ -181,9 +181,7 @@ export default function Home() {
         {inPausaOggi.length > 0 && (
           <View>
             <Text style={s.sezione}>In pausa</Text>
-            {Array.from({ length: Math.ceil(inPausaOggi.length / 2) }, (_, i) => (
-              <View key={i} style={s.riga}>{inPausaOggi.slice(i * 2, i * 2 + 2).map((e) => card(e, true))}</View>
-            ))}
+            <View style={s.griglia}>{inPausaOggi.map((e) => card(e, true))}</View>
           </View>
         )}
       </ScrollView>
@@ -214,8 +212,7 @@ const s = StyleSheet.create({
   schermo: { flex: 1, backgroundColor: colori.sfondo },
   banner: { backgroundColor: colori.primario, padding: 14 },
   bannerTesto: { color: '#fff', fontSize: 16, fontWeight: '600' },
-  // flex: 0.5 tiene la card a metà larghezza anche quando è sola nell'ultima riga
-  card: { flex: 0.5, alignItems: 'center', backgroundColor: colori.card, borderRadius: 18, paddingVertical: 20, paddingHorizontal: 12 },
+  card: { width: '48%', alignItems: 'center', backgroundColor: colori.card, borderRadius: 18, paddingVertical: 20, paddingHorizontal: 12 },
   nome: { fontSize: 18, fontWeight: '600', color: colori.testo, marginTop: 12, textAlign: 'center' },
   sotto: { fontSize: 15, color: colori.tenue, marginTop: 4 },
   modifica: { position: 'absolute', top: 10, right: 10, padding: 4 },
@@ -226,7 +223,7 @@ const s = StyleSheet.create({
   domandaSotto: { fontSize: 17, color: colori.testo, marginTop: 6 },
   salta: { fontSize: 16, color: colori.tenue },
   sezione: { fontSize: 17, fontWeight: '700', color: colori.tenue, marginTop: 12, marginBottom: 12 },
-  riga: { flexDirection: 'row', gap: 12, marginBottom: 12 },
+  griglia: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, marginBottom: 12 },
   cardPausa: { opacity: 0.5 },
   sollevato: { position: 'absolute', flex: 0, elevation: 12, borderWidth: 2, borderColor: colori.accento, transform: [{ scale: 1.05 }] },
   fab: { position: 'absolute', right: 20, width: 64, height: 64, borderRadius: 32, backgroundColor: colori.primario, alignItems: 'center', justifyContent: 'center', elevation: 4 },
