@@ -1,10 +1,10 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Notifications from 'expo-notifications';
 import { router, Stack, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
+import { GestureResponderEvent, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { aggiornaSessione, caricaEsercizi, SessioneAttiva } from '../archivio';
+import { aggiornaSessione, caricaEsercizi, salvaTuttiEsercizi, SessioneAttiva, spostaInLista } from '../archivio';
 import { SceltaDolore } from '../componenti/Dolore';
 import { sottotitolo } from '../formato';
 import { sistemaAttiva } from '../sessione';
@@ -61,11 +61,74 @@ export default function Home() {
   const attivi = esercizi.filter((e) => !inPausa(e, oggi));
   const inPausaOggi = esercizi.filter((e) => inPausa(e, oggi));
 
-  const card = (item: Esercizio, pausa = false) => (
-    <Pressable key={item.id} style={({ pressed }) => [s.card, pausa && s.cardPausa, pressed && { opacity: 0.7 }]} onPress={() => apriTimer(item.id)}>
+  // Riordino: tieni premuto un riquadro e trascinalo. Usa gli eventi di tocco della griglia (arrivano anche
+  // mentre il dito si sposta), senza librerie di gesti: sono escluse dalla build Android (percorsi lunghi su Windows).
+  // trascina: dito rispetto alla griglia + misure per disegnare il riquadro sollevato.
+  const [trascina, setTrascina] = useState<{ id: string; x: number; y: number; w: number; h: number } | null>(null);
+  const [ordine, setOrdine] = useState<string[] | null>(null); // ordine provvisorio mentre trascini
+  const griglia = useRef<ComponentRef<typeof View>>(null);
+  const altezza = useRef(0); // altezza di un riquadro (dal primo)
+  const corso = useRef<{ id: string | null; ordine: string[]; x: number; y: number; w: number; h: number }>({ id: null, ordine: [], x: 0, y: 0, w: 0, h: 0 });
+
+  function inizia(id: string, e: GestureResponderEvent) {
+    const { pageX, pageY } = e.nativeEvent;
+    griglia.current?.measureInWindow((x: number, y: number, w: number) => {
+      const h = altezza.current;
+      corso.current = { id, ordine: attivi.map((a) => a.id), x, y, w, h };
+      setOrdine(corso.current.ordine);
+      setTrascina({ id, x: pageX - x, y: pageY - y, w, h });
+    });
+  }
+
+  function muovi(e: GestureResponderEvent) {
+    const c = corso.current;
+    if (!c.id) return;
+    const x = e.nativeEvent.pageX - c.x;
+    const y = e.nativeEvent.pageY - c.y;
+    const dove = Math.min(c.ordine.length - 1, Math.max(0, Math.floor(y / (c.h + 12))) * 2 + (x > c.w / 2 ? 1 : 0));
+    const da = c.ordine.indexOf(c.id);
+    if (dove !== da) {
+      c.ordine = spostaInLista(c.ordine, da, dove);
+      setOrdine(c.ordine);
+    }
+    setTrascina({ id: c.id, x, y, w: c.w, h: c.h });
+  }
+
+  async function finisci() {
+    const { id, ordine: o } = corso.current;
+    if (!id) return;
+    corso.current = { ...corso.current, id: null, ordine: [] };
+    setTrascina(null);
+    setOrdine(null);
+    // Gli esercizi in pausa restano in fondo, nel loro ordine.
+    const nuovo = [...o.flatMap((i) => esercizi.filter((e) => e.id === i)), ...esercizi.filter((e) => !o.includes(e.id))];
+    if (nuovo.some((e, i) => e.id !== esercizi[i]?.id)) {
+      setEsercizi(nuovo);
+      await salvaTuttiEsercizi(nuovo);
+    }
+  }
+
+  const visibili = ordine ? ordine.flatMap((i) => attivi.filter((e) => e.id === i)) : attivi;
+  const trascinato = trascina && esercizi.find((e) => e.id === trascina.id);
+
+  const contenuto = (item: Esercizio, pausa = false) => (
+    <>
       <ImmagineEsercizio immagine={item.immagine} size={96} />
       <Text style={s.nome} numberOfLines={2}>{item.nome}</Text>
       <Text style={s.sotto}>{pausa ? 'In pausa' : sottotitolo(item.ripetizioni, item.tenutaSecondi, item.riposoSecondi)}</Text>
+    </>
+  );
+
+  const card = (item: Esercizio, pausa = false, primo = false) => (
+    <Pressable
+      key={item.id}
+      style={({ pressed }) => [s.card, pausa && s.cardPausa, pressed && { opacity: 0.7 }, trascina?.id === item.id && { opacity: 0.15 }]}
+      onPress={() => apriTimer(item.id)}
+      onLongPress={pausa ? undefined : (e) => inizia(item.id, e)}
+      delayLongPress={350}
+      onLayout={primo ? (e) => (altezza.current = e.nativeEvent.layout.height) : undefined}
+    >
+      {contenuto(item, pausa)}
       <Pressable
         style={s.modifica}
         onPress={() => router.push({ pathname: '/esercizio/[id]', params: { id: item.id } })}
@@ -98,28 +161,32 @@ export default function Home() {
           <Text style={s.bannerTesto}>Esercizio in corso: {inCorso.nome} — tocca per tornare</Text>
         </Pressable>
       )}
-      <FlatList
-        data={attivi}
-        keyExtractor={(e) => e.id}
-        numColumns={2}
-        columnWrapperStyle={{ gap: 12 }}
-        contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: insets.bottom + 110 }}
-        ListEmptyComponent={
+      <ScrollView scrollEnabled={!trascina} contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 110 }}>
+        {attivi.length === 0 && (
           <Text style={s.vuoto}>{inPausaOggi.length ? 'Tutti gli esercizi sono in pausa' : 'Nessun esercizio. Aggiungine uno con +'}</Text>
-        }
-        renderItem={({ item }) => card(item)}
-        ListFooterComponent={
-          inPausaOggi.length ? (
-            <View>
-              <Text style={s.sezione}>In pausa</Text>
-              {/* a coppie, come le righe della lista sopra */}
-              {Array.from({ length: Math.ceil(inPausaOggi.length / 2) }, (_, i) => (
-                <View key={i} style={s.riga}>{inPausaOggi.slice(i * 2, i * 2 + 2).map((e) => card(e, true))}</View>
-              ))}
+        )}
+        <View ref={griglia} onTouchMove={muovi} onTouchEnd={finisci} onTouchCancel={finisci}>
+          {Array.from({ length: Math.ceil(visibili.length / 2) }, (_, i) => (
+            <View key={i} style={s.riga}>{visibili.slice(i * 2, i * 2 + 2).map((e, j) => card(e, false, i === 0 && j === 0))}</View>
+          ))}
+          {trascinato && trascina && (
+            <View
+              pointerEvents="none"
+              style={[s.card, s.sollevato, { width: (trascina.w - 12) / 2, left: trascina.x - (trascina.w - 12) / 4, top: trascina.y - trascina.h / 2 }]}
+            >
+              {contenuto(trascinato)}
             </View>
-          ) : undefined
-        }
-      />
+          )}
+        </View>
+        {inPausaOggi.length > 0 && (
+          <View>
+            <Text style={s.sezione}>In pausa</Text>
+            {Array.from({ length: Math.ceil(inPausaOggi.length / 2) }, (_, i) => (
+              <View key={i} style={s.riga}>{inPausaOggi.slice(i * 2, i * 2 + 2).map((e) => card(e, true))}</View>
+            ))}
+          </View>
+        )}
+      </ScrollView>
       <Modal visible={!!chiedi} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setChiedi(null)}>
         <View style={s.velo}>
           <View style={s.finestra}>
@@ -161,5 +228,6 @@ const s = StyleSheet.create({
   sezione: { fontSize: 17, fontWeight: '700', color: colori.tenue, marginTop: 12, marginBottom: 12 },
   riga: { flexDirection: 'row', gap: 12, marginBottom: 12 },
   cardPausa: { opacity: 0.5 },
+  sollevato: { position: 'absolute', flex: 0, elevation: 12, borderWidth: 2, borderColor: colori.accento, transform: [{ scale: 1.05 }] },
   fab: { position: 'absolute', right: 20, width: 64, height: 64, borderRadius: 32, backgroundColor: colori.primario, alignItems: 'center', justifyContent: 'center', elevation: 4 },
 });

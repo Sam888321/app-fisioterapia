@@ -25,10 +25,11 @@ interface Props {
   aOra: number;
   aTempo: boolean;
   onDolore: (s: SessioneNorm) => void;
+  onElimina: (s: SessioneNorm) => void;
 }
 
 // Vista Giorno: le sessioni come blocchi sulle ore, poi l'elenco con il dolore modificabile.
-export function Striscia({ blocchi, daOra, aOra, aTempo, onDolore }: Props) {
+export function Striscia({ blocchi, daOra, aOra, aTempo, onDolore, onElimina }: Props) {
   const ampiezza = (aOra - daOra) * 60;
   const pct = (min: number) => `${((min - daOra * 60) / ampiezza) * 100}%` as const;
   const ore = Array.from({ length: Math.floor((aOra - daOra) / 2) + 1 }, (_, i) => daOra + i * 2);
@@ -73,6 +74,9 @@ export function Striscia({ blocchi, daOra, aOra, aTempo, onDolore }: Props) {
               ) : (
                 <Text style={s.doloreTesto}>+ dolore</Text>
               )}
+            </Pressable>
+            <Pressable onPress={() => onElimina(x)} hitSlop={10} accessibilityLabel="Elimina sessione">
+              <MaterialCommunityIcons name="trash-can-outline" size={22} color={colori.tenue} />
             </Pressable>
           </View>
         );

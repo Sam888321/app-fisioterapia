@@ -62,6 +62,18 @@ export async function aggiornaSessione(id: string, modifica: Partial<Sessione>):
   await scrivi('sessioni', (await caricaSessioni()).map((s) => (s.id === id ? { ...s, ...modifica } : s)));
 }
 
+export async function eliminaSessione(id: string): Promise<void> {
+  await scrivi('sessioni', (await caricaSessioni()).filter((s) => s.id !== id));
+}
+
+// Riordino della Home: l'ordine degli esercizi è quello in cui sono salvati.
+export function spostaInLista<T>(lista: T[], da: number, a: number): T[] {
+  const copia = [...lista];
+  const [x] = copia.splice(da, 1);
+  copia.splice(Math.min(a, copia.length), 0, x);
+  return copia;
+}
+
 export async function caricaAttiva(): Promise<SessioneAttiva | null> {
   return leggi<SessioneAttiva>('attiva');
 }

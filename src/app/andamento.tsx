@@ -1,10 +1,10 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { barre, blocchiGiorno, periodo, sposta, Vista } from '../andamento';
-import { aggiornaSessione, caricaEsercizi, caricaSessioni } from '../archivio';
+import { aggiornaSessione, caricaEsercizi, caricaSessioni, eliminaSessione } from '../archivio';
 import { Barre } from '../componenti/Barre';
 import { SceltaDolore } from '../componenti/Dolore';
 import { Striscia } from '../componenti/Striscia';
@@ -65,6 +65,21 @@ export default function Andamento() {
     ricarica();
   }
 
+  function elimina(x: SessioneNorm) {
+    const ora = new Date(x.inizio).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    Alert.alert('Eliminare questa sessione?', `${x.nomeEsercizio} delle ${ora}. Sparisce dallo storico e dai grafici, e non si può recuperare.`, [
+      { text: 'Annulla', style: 'cancel' },
+      {
+        text: 'Elimina',
+        style: 'destructive',
+        onPress: async () => {
+          await eliminaSessione(x.id);
+          ricarica();
+        },
+      },
+    ]);
+  }
+
   const giorno = vista === 'giorno' ? blocchiGiorno(es, sessioni, esercizi, rif) : null;
   const dati = vista !== 'giorno' ? barre(es, sessioni, esercizi, vista, rif, oggi) : null;
 
@@ -98,7 +113,7 @@ export default function Andamento() {
       </View>
 
       <View style={s.box}>
-        {giorno && <Striscia {...giorno} aTempo={aTempo} onDolore={setDoloreDi} />}
+        {giorno && <Striscia {...giorno} aTempo={aTempo} onDolore={setDoloreDi} onElimina={elimina} />}
         {dati && (
           <>
             <Text style={s.misura}>{aTempo ? 'Tempo di tenuta al giorno' : 'Volte al giorno'}</Text>

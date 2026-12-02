@@ -2,7 +2,7 @@ jest.mock('@react-native-async-storage/async-storage', () => require('@react-nat
 jest.mock('expo-file-system', () => ({}));
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { aggiornaSessione, aggiungiSessione, caricaAnticipo, caricaAttiva, caricaEsercizi, caricaSessioni, eliminaEsercizio, nuovoId, salvaAnticipo, salvaAttiva, salvaEsercizio, sostituisciDati } from '../src/archivio';
+import { aggiornaSessione, aggiungiSessione, eliminaSessione, spostaInLista, caricaAnticipo, caricaAttiva, caricaEsercizi, caricaSessioni, eliminaEsercizio, nuovoId, salvaAnticipo, salvaAttiva, salvaEsercizio, sostituisciDati } from '../src/archivio';
 import { validaEsercizio } from '../src/tipi';
 
 beforeEach(() => AsyncStorage.clear());
@@ -95,4 +95,21 @@ test('sostituisciDati rifiuta con un esercizio in corso (la sua sveglia andrebbe
   expect(await sostituisciDati({ esercizi: [nuovo], sessioni: [], anticipoBeep: 90 })).toBe(false);
   expect(await caricaEsercizi()).toEqual(prima);
   expect(await caricaAttiva()).toEqual(attiva);
+});
+
+test("spostaInLista sposta un elemento senza toccare l'originale", () => {
+  const l = ['a', 'b', 'c', 'd'];
+  expect(spostaInLista(l, 0, 2)).toEqual(['b', 'c', 'a', 'd']);
+  expect(spostaInLista(l, 3, 0)).toEqual(['d', 'a', 'b', 'c']);
+  expect(spostaInLista(l, 1, 1)).toEqual(l);
+  expect(spostaInLista(l, 1, 9)).toEqual(['a', 'c', 'd', 'b']); // oltre la fine: in fondo
+  expect(l).toEqual(['a', 'b', 'c', 'd']);
+});
+
+test('eliminaSessione toglie solo quella sessione', async () => {
+  const s = { esercizioId: 'A', nomeEsercizio: 'A', inizio: '2026-11-20T09:00:00.000Z', esito: 'completato' as const, ripetizioniFatte: 1 };
+  await aggiungiSessione({ ...s, id: 's1' });
+  await aggiungiSessione({ ...s, id: 's2' });
+  await eliminaSessione('s1');
+  expect(await caricaSessioni()).toEqual([{ ...s, id: 's2' }]);
 });
