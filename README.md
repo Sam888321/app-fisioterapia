@@ -10,6 +10,7 @@ App in italiano, solo Android, distribuita come APK da installare a mano (niente
 - **Riordino** degli esercizi in Home: tieni premuto un riquadro e trascinalo dove vuoi.
 - **Timer**:
   - 3 s per prepararsi, poi tenuta → riposo → tenuta, con un beep a ogni cambio e un suono finale. Il beep parte leggermente in anticipo, con un valore regolabile nelle Impostazioni, per compensare il ritardo dell'audio Android.
+  - I suoni non fermano musica o video in sottofondo, e un tasto **muto** (altoparlante, in Home e nel timer) li spegne tutti: resta impostato finché non lo riattivi.
   - **Pausa** con *Continua*, *Ricomincia ripetizione*, *Termina e salva* (registra quanto fatto e quanto mancava) e *Annulla* (scarta).
   - Lo schermo resta acceso durante l'esercizio.
 - **Notifica di fine ad app chiusa**: è una sveglia esatta di Android, quindi l'app non resta in esecuzione in background.
