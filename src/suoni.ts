@@ -13,13 +13,9 @@ function prendi(tipo: Tipo): AudioPlayer {
   const p = createAudioPlayer(sorgenti[tipo]);
   // Android perde il primo play di un player rimasto caricato e fermo (il primo bip dopo l'avvio era muto):
   // lo si fa suonare subito a volume 0, così ogni bip vero arriva su un player già partito, come quelli che funzionano.
+  // Il volume lo rimette suona(): se anche questo play va perso, la fine non arriva mai e il player resterebbe muto.
   p.volume = 0;
   p.play();
-  const sub = p.addListener('playbackStatusUpdate', (e) => {
-    if (!e.didJustFinish) return;
-    p.volume = 1;
-    sub.remove();
-  });
   return (player[tipo] = p);
 }
 
@@ -55,6 +51,7 @@ export function suona(tipo: Tipo): void {
   if (muto) return;
   const p = prendi(tipo);
   // ponytail: niente riavvolgimento automatico a fine suono: il player Android resta in "play" e ripartirebbe in loop.
+  p.volume = 1;
   p.seekTo(0);
   p.play();
 }

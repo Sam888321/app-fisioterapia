@@ -1,8 +1,7 @@
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('expo-file-system', () => ({}));
 const mockPlay = jest.fn();
-type MockFine = (ev: { didJustFinish: boolean }) => void;
-type MockPlayer = { volume: number; fine?: MockFine; seekTo: jest.Mock; play: jest.Mock; addListener: jest.Mock };
+type MockPlayer = { volume: number; seekTo: jest.Mock; play: jest.Mock };
 const mockPlayer: MockPlayer[] = [];
 jest.mock('expo-audio', () => ({
   createAudioPlayer: jest.fn(() => {
@@ -10,7 +9,6 @@ jest.mock('expo-audio', () => ({
       volume: 1,
       seekTo: jest.fn(),
       play: mockPlay,
-      addListener: jest.fn((_: string, f: MockFine) => ((p.fine = f), { remove: jest.fn() })),
     };
     mockPlayer.push(p);
     return p;
@@ -25,18 +23,16 @@ import { caricaMuto } from '../src/archivio';
 import { impostaMuto, inizializzaSuoni, precaricaSuoni, suona } from '../src/suoni';
 
 // Android perde il primo play di un player rimasto caricato e fermo: lo si fa partire subito, muto.
-test('il precaricamento fa suonare ogni player una volta a volume 0, poi lo riporta a 1', () => {
+// Anche quel play può andare perso (nessuna fine segnalata): il bip vero deve suonare lo stesso a volume pieno.
+test('il precaricamento fa suonare ogni player una volta a volume 0, e i bip veri suonano a volume 1', () => {
   mockPlay.mockClear();
   precaricaSuoni();
   expect(mockPlayer).toHaveLength(2);
   expect(mockPlay).toHaveBeenCalledTimes(2);
-  for (const p of mockPlayer) {
-    expect(p.volume).toBe(0);
-    p.fine!({ didJustFinish: false });
-    expect(p.volume).toBe(0);
-    p.fine!({ didJustFinish: true });
-    expect(p.volume).toBe(1);
-  }
+  for (const p of mockPlayer) expect(p.volume).toBe(0);
+  suona('cambio');
+  suona('fine');
+  for (const p of mockPlayer) expect(p.volume).toBe(1);
 });
 
 test('i bip si mescolano con l\'audio delle altre app', async () => {
