@@ -35,8 +35,9 @@ export const mutoCaricato: Promise<void> = caricaMuto()
   .catch((e) => console.warn('Muto non caricato', e));
 
 // All'avvio: senza modalità impostata Android dà il focus audio all'app e i bip mettono in pausa video/musica.
+// playsInSilentMode va detto esplicitamente: omesso, expo-audio su Android non suona nulla col telefono in silenzioso/vibrazione.
 export async function inizializzaSuoni(): Promise<void> {
-  await setAudioModeAsync({ interruptionMode: 'mixWithOthers' });
+  await setAudioModeAsync({ interruptionMode: 'mixWithOthers', playsInSilentMode: true });
 }
 
 export const eMuto = (): boolean => muto;

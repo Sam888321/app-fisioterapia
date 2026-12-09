@@ -35,9 +35,10 @@ test('il precaricamento fa suonare ogni player una volta a volume 0, e i bip ver
   for (const p of mockPlayer) expect(p.volume).toBe(1);
 });
 
-test('i bip si mescolano con l\'audio delle altre app', async () => {
+// Senza playsInSilentMode esplicito expo-audio su Android non suona nulla col telefono in silenzioso o vibrazione.
+test('i bip si mescolano con l\'audio delle altre app e suonano anche col telefono in silenzioso', async () => {
   await inizializzaSuoni();
-  expect(setAudioModeAsync).toHaveBeenCalledWith(expect.objectContaining({ interruptionMode: 'mixWithOthers' }));
+  expect(setAudioModeAsync).toHaveBeenCalledWith(expect.objectContaining({ interruptionMode: 'mixWithOthers', playsInSilentMode: true }));
 });
 
 test('col muto i bip non suonano', async () => {
