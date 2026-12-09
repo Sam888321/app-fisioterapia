@@ -30,16 +30,23 @@ export function precaricaSuoni(): void {
 }
 
 let muto = false;
+let toccato = false; // un tocco sul tasto prima del caricamento vince sul valore salvato
+// Caricato all'import (prima che la Home disegni il tasto, che lo aspetta).
+export const mutoCaricato: Promise<void> = caricaMuto()
+  .then((v) => {
+    if (!toccato) muto = v;
+  })
+  .catch((e) => console.warn('Muto non caricato', e));
 
 // All'avvio: senza modalità impostata Android dà il focus audio all'app e i bip mettono in pausa video/musica.
 export async function inizializzaSuoni(): Promise<void> {
   await setAudioModeAsync({ interruptionMode: 'mixWithOthers' });
-  muto = await caricaMuto();
 }
 
 export const eMuto = (): boolean => muto;
 
 export async function impostaMuto(v: boolean): Promise<void> {
+  toccato = true;
   muto = v;
   await salvaMuto(v);
 }

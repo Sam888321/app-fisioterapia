@@ -60,3 +60,26 @@ test('il muto resta salvato', async () => {
   await impostaMuto(false);
   expect(await caricaMuto()).toBe(false);
 });
+
+test('al riavvio il muto salvato è già pronto per il tasto, senza aspettare inizializzaSuoni', async () => {
+  const AsyncStorage = require('@react-native-async-storage/async-storage');
+  await AsyncStorage.setItem('muto', 'true');
+  let s: typeof import('../src/suoni') | undefined;
+  jest.isolateModules(() => {
+    s = require('../src/suoni');
+  });
+  await s!.mutoCaricato;
+  expect(s!.eMuto()).toBe(true);
+});
+
+test('un tocco sul tasto prima del caricamento non viene sovrascritto', async () => {
+  const AsyncStorage = require('@react-native-async-storage/async-storage');
+  await AsyncStorage.setItem('muto', 'true');
+  let s: typeof import('../src/suoni') | undefined;
+  jest.isolateModules(() => {
+    s = require('../src/suoni');
+  });
+  await s!.impostaMuto(false);
+  await s!.mutoCaricato;
+  expect(s!.eMuto()).toBe(false);
+});
