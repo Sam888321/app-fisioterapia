@@ -5,6 +5,7 @@ import { Alert, AppState, Image, Modal, Pressable, StyleSheet, Text, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { aggiornaSessione, caricaAnticipo, caricaEsercizi, salvaAttiva, SessioneAttiva } from '../../archivio';
 import { SceltaDolore } from '../../componenti/Dolore';
+import { TastoMuto } from '../../componenti/TastoMuto';
 import { formatDurata, formatTempo, sottotitolo } from '../../formato';
 import { esclusivo } from '../../esclusivo';
 import { annullaNotifica, chiediPermesso, impostaTimerAperto, programmaFine } from '../../notifiche';
@@ -189,7 +190,7 @@ export default function Timer() {
 
   return (
     <View style={s.schermo}>
-      <Stack.Screen options={{ title: es.nome }} />
+      <Stack.Screen options={{ title: es.nome, headerRight: () => <TastoMuto /> }} />
       {(stato?.fase === 'preparazione' || stato?.fase === 'tenuta' || stato?.fase === 'riposo') && <TieniAcceso />}
 
       <View style={[s.centro, { flex: 1 }]}>

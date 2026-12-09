@@ -11,6 +11,7 @@ import { sistemaAttiva } from '../sessione';
 import { giornoLocale, inPausa } from '../storico';
 import { Dolore, Esercizio } from '../tipi';
 import { colori, ImmagineEsercizio } from '../ui';
+import { TastoMuto } from '../componenti/TastoMuto';
 
 export default function Home() {
   const [esercizi, setEsercizi] = useState<Esercizio[]>([]);
@@ -146,6 +147,7 @@ export default function Home() {
         options={{
           headerRight: () => (
             <View style={{ flexDirection: 'row', gap: 20 }}>
+              <TastoMuto />
               <Pressable onPress={() => router.push('/storico')} hitSlop={12} accessibilityLabel="Storico">
                 <MaterialCommunityIcons name="history" size={28} color={colori.accento} />
               </Pressable>
