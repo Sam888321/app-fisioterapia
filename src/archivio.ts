@@ -92,6 +92,15 @@ export async function salvaAnticipo(ms: number): Promise<void> {
   await scrivi('anticipoBeep', ms);
 }
 
+// Muto dei bip dell'app (non della notifica di fine). Fuori dal backup.
+export async function caricaMuto(): Promise<boolean> {
+  return (await leggi<boolean>('muto')) ?? false;
+}
+
+export async function salvaMuto(v: boolean): Promise<void> {
+  await scrivi('muto', v);
+}
+
 // Ripristino da backup. Rifiutato con un esercizio in corso: i suoi id potrebbero non esistere più
 // e la Home lo scarterebbe, cancellando la sveglia (es. tutore).
 export async function sostituisciDati(d: { esercizi: Esercizio[]; sessioni: Sessione[]; anticipoBeep: number }): Promise<boolean> {

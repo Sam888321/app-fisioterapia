@@ -1,4 +1,5 @@
-import { AudioPlayer, createAudioPlayer } from 'expo-audio';
+import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
+import { caricaMuto, salvaMuto } from './archivio';
 
 const sorgenti = {
   cambio: require('../assets/suoni/cambio.wav'),
@@ -17,7 +18,23 @@ export function precaricaSuoni(): void {
   prendi('fine');
 }
 
+let muto = false;
+
+// All'avvio: senza modalità impostata Android dà il focus audio all'app e i bip mettono in pausa video/musica.
+export async function inizializzaSuoni(): Promise<void> {
+  await setAudioModeAsync({ interruptionMode: 'mixWithOthers' });
+  muto = await caricaMuto();
+}
+
+export const eMuto = (): boolean => muto;
+
+export async function impostaMuto(v: boolean): Promise<void> {
+  muto = v;
+  await salvaMuto(v);
+}
+
 export function suona(tipo: Tipo): void {
+  if (muto) return;
   const p = prendi(tipo);
   // ponytail: niente riavvolgimento automatico a fine suono: il player Android resta in "play" e ripartirebbe in loop.
   p.seekTo(0);

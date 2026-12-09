@@ -2,12 +2,14 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { inizializzaNotifiche } from '../notifiche';
+import { inizializzaSuoni } from '../suoni';
 import { colori } from '../ui';
 
 export default function RootLayout() {
   useEffect(() => {
     // In Expo Go la creazione del canale fallisce (limite di Expo Go); nell'APK funziona.
     inizializzaNotifiche().catch((e) => console.warn('Canale notifiche non creato', e));
+    inizializzaSuoni().catch((e) => console.warn('Modalità audio non impostata', e));
   }, []);
 
   return (
