@@ -3,14 +3,14 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 const RATE = 44100;
 
-function toni(note) {
+function toni(note, amp = 0.8) {
   const campioni = [];
   for (const [freq, ms] of note) {
     const n = Math.round((RATE * ms) / 1000);
     const rampa = Math.round(RATE * 0.005); // 5 ms: niente click
     for (let i = 0; i < n; i++) {
       const env = Math.min(1, i / rampa, (n - 1 - i) / rampa);
-      campioni.push(Math.sin((2 * Math.PI * freq * i) / RATE) * env * 0.8);
+      campioni.push(Math.sin((2 * Math.PI * freq * i) / RATE) * env * amp);
     }
   }
   return campioni;
@@ -27,7 +27,7 @@ function wav(campioni) {
 }
 
 mkdirSync('assets/suoni', { recursive: true });
-writeFileSync('assets/suoni/via.wav', wav(toni([[740, 90], [988, 130]]))); // tieni: sale
-writeFileSync('assets/suoni/riposo.wav', wav(toni([[784, 160], [523, 260]]))); // molla: scende
+writeFileSync('assets/suoni/via.wav', wav(toni([[880, 150]]))); // tieni: un bip
+writeFileSync('assets/suoni/riposo.wav', wav(toni([[587, 180]], 1))); // molla: bip più grave e un po' più lungo, a volume pieno (i gravi sull'altoparlante suonano più deboli)
 writeFileSync('assets/suoni/fine.wav', wav(toni([[660, 180], [880, 180], [1100, 180]])));
 console.log('ok');

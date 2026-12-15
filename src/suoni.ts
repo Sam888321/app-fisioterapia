@@ -3,8 +3,8 @@ import { caricaMuto, salvaMuto } from './archivio';
 import type { Evento } from './timer';
 
 const sorgenti = {
-  via: require('../assets/suoni/via.wav'), // due note che salgono: tieni
-  riposo: require('../assets/suoni/riposo.wav'), // due note che scendono: molla
+  via: require('../assets/suoni/via.wav'), // un bip: tieni
+  riposo: require('../assets/suoni/riposo.wav'), // bip più grave: molla
   fine: require('../assets/suoni/fine.wav'),
 };
 type Tipo = keyof typeof sorgenti;

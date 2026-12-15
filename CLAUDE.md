@@ -2,7 +2,7 @@
 
 App Android personale di Samu (non FOR J): timer programmabile per gli esercizi di fisioterapia del dito (N ripetizioni × T secondi di tenuta), con suoni, notifica di fine ad app chiusa e storico. Leggi anche `AGENTS.md` (regole Expo del template: SDK cambia spesso, consultare i docs versionati).
 
-## Contesto vivo (ultimo aggiornamento 2026-12-09)
+## Contesto vivo (ultimo aggiornamento 2026-12-15)
 
 **Repo:** GitHub personale di Samu, `https://github.com/Sam888321/app-fisioterapia` (remote `origin`), branch `main`. Commit senza alcuna attribuzione a Claude (niente `Co-Authored-By`). **Identità git:** il `git config` globale del PC è quello di lavoro (FOR J, GitLab); questo repo ha nome/email personali impostati in locale (`git config user.name/user.email`) — non toglierli e non committare con l'identità globale. Storia riscritta il 2026-11-24 per togliere l'email di lavoro dai commit, prima del primo push.
 
@@ -21,9 +21,9 @@ src/riepilogo.ts    pura: testo da condividere
 src/backup.ts       pura: crea/valida il file di backup
 src/archivio.ts     AsyncStorage: esercizi, sessioni, sessione attiva, anticipo beep, seed, copia foto, sostituisciDati
 src/notifiche.ts    permesso, canale, notifica programmata di fine esercizio
-src/suoni.ts        suoni cambio/fine, modalità audio mixWithOthers, muto (salvato), riscaldamento dei player
+src/suoni.ts        suoni via/riposo/fine (suonoPer: evento timer → suono), modalità audio mixWithOthers, muto (salvato), riscaldamento dei player
 src/icone.ts        icone predefinite (MaterialCommunityIcons)
-scripts/genera-suoni.mjs  genera assets/suoni/*.wav
+scripts/genera-suoni.mjs  genera assets/suoni/*.wav (le note si regolano lì)
 __tests__/          test jest della logica pura
 docs/superpowers/   spec e piano (NON tracciati, in .gitignore)
 ```
@@ -58,7 +58,9 @@ Gotcha:
 - Il muto (`muto` in AsyncStorage) spegne solo i bip dell'app, non la notifica di fine (col timer aperto è già silenziosa). Non è nel backup.
 - Il timer si calcola da timestamp (`src/timer.ts`); la sessione attiva è salvata, e Home/Timer chiudono quella scaduta ad app chiusa (`src/sessione.ts`).
 
-**Stato (2026-12-09):** versione 1.5.2 su GitHub (pushata) e sul telefono di Samu, collaudata e approvata da Samu: APK `Fisioterapia-1.5.2.apk` installata sul telefono di Samu via adb e verificata col telefono in silenzioso (bip sentiti, `dumpsys audio` con `started`). La 1.5.0 e la 1.5.1 non suonavano con la suoneria in silenzioso/vibrazione (vedi Scelte non ovvie, `playsInSilentMode`). Contenuto della 1.5.x: i bip non fermano più musica/video (mixWithOthers), tasto muto in Home e nel Timer, corretto il primo bip muto dopo un avvio a freddo. 104 test.
+**Stato (2026-12-15):** versione 1.6.0 su GitHub (pushata) e sul telefono di Samu, collaudata e approvata: suoni diversi per inizio riposo (bip più grave, 587 Hz × 180 ms a volume pieno, `riposo.wav`) e ripresa (il bip singolo di prima, 880 Hz, `via.wav`, anche dopo la preparazione e negli esercizi senza riposo); `cambio.wav` tolto. Scelti da Samu ascoltando varianti copiate sul telefono (`adb push` in Download, più veloce che ricompilare): le note salenti/scendenti e il doppio bip non gli piacevano, preferisce bip singoli. 105 test.
+
+**Stato precedente (2026-12-09):** versione 1.5.2 su GitHub (pushata) e sul telefono di Samu, collaudata e approvata da Samu: APK `Fisioterapia-1.5.2.apk` installata sul telefono di Samu via adb e verificata col telefono in silenzioso (bip sentiti, `dumpsys audio` con `started`). La 1.5.0 e la 1.5.1 non suonavano con la suoneria in silenzioso/vibrazione (vedi Scelte non ovvie, `playsInSilentMode`). Contenuto della 1.5.x: i bip non fermano più musica/video (mixWithOthers), tasto muto in Home e nel Timer, corretto il primo bip muto dopo un avvio a freddo. 104 test.
 
 **Stato precedente (2026-12-02):** APK 1.4.1 sul telefono di Samu e su GitHub (pushata; riordino collaudato, niente scorrimento automatico durante il trascinamento: accettato da Samu): corregge il riordino della 1.4.0 (si bloccava spostando un riquadro in un'altra riga e lasciava la pagina senza scorrimento: con le righe separate React ricreava il riquadro tenuto e Android smetteva di mandare i tocchi; ora la griglia è un solo contenitore con flexWrap, non tornare alle righe). La 1.4.0: la 1.3.1 + riordino degli esercizi in Home (tieni premuto e trascina; eventi di tocco grezzi della griglia, niente librerie di gesti; l'ordine è quello di salvataggio) + eliminazione di una sessione dal cestino nella vista Giorno (con conferma). 98 test. La 1.3.1: la 1.3.0 + domanda sul dolore sempre presente a fine esercizio (Timer e Home ricevono lo stesso id di sessione; la Home chiede il dolore per le sessioni che chiude, solo se è in primo piano). La 1.3.0: la 1.2.0 + pausa degli esercizi (periodi `pause` in `Esercizio`, interruttore nella Modifica, "Metti in pausa tutto" nelle Impostazioni; giorni in pausa grigi, serie non interrotta; 96 test). La 1.2.0 conteneva: Termina e salva / Annulla che scarta, dolore a 4 livelli (modificabile dalla vista Giorno), Storico con calendario colorato + serie + riquadri, Andamento (Giorno/Settimana/Mese), riepilogo condivisibile, backup su file (senza foto), selettore mese/anno. 89 test. Revisione finale fatta (opus): corretti indice per giorno, minimo giornaliero salvato nella sessione, niente import con esercizio in corso. Rimandati (minori, dalla revisione): striscia Giorno sfasata di 1h nei giorni del cambio ora; Termina e salva dopo una pausa lunga registra la fine al momento del tocco; validazione backup incompleta per file modificati a mano; riquadro di un esercizio eliminato apre l'Andamento del primo esercizio. Prova utile su BlueStacks: importare un backup di prova (Impostazioni → Importa) per avere grafici pieni in Expo Go.
 
