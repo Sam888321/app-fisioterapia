@@ -15,27 +15,37 @@ jest.mock('expo-audio', () => ({
   }),
   setAudioModeAsync: jest.fn(async () => {}),
 }));
-jest.mock('../assets/suoni/cambio.wav', () => 1, { virtual: true });
-jest.mock('../assets/suoni/fine.wav', () => 2, { virtual: true });
+jest.mock('../assets/suoni/via.wav', () => 1, { virtual: true });
+jest.mock('../assets/suoni/riposo.wav', () => 2, { virtual: true });
+jest.mock('../assets/suoni/fine.wav', () => 3, { virtual: true });
 
 import { setAudioModeAsync } from 'expo-audio';
 import { caricaMuto } from '../src/archivio';
-import { impostaMuto, inizializzaSuoni, precaricaSuoni, suona } from '../src/suoni';
+import { impostaMuto, inizializzaSuoni, precaricaSuoni, suona, suonoPer } from '../src/suoni';
 
 // Android perde il primo play di un player rimasto caricato e fermo: lo si fa partire subito, muto.
 // Anche quel play può andare perso (nessuna fine segnalata): il bip vero deve suonare lo stesso a volume pieno.
 test('il precaricamento fa suonare ogni player una volta a volume 0, e i bip veri suonano a volume 1', () => {
   mockPlay.mockClear();
   precaricaSuoni();
-  expect(mockPlayer).toHaveLength(2);
-  expect(mockPlay).toHaveBeenCalledTimes(2);
+  expect(mockPlayer).toHaveLength(3);
+  expect(mockPlay).toHaveBeenCalledTimes(3);
   for (const p of mockPlayer) expect(p.volume).toBe(0);
-  suona('cambio');
+  suona('via');
+  suona('riposo');
   suona('fine');
   for (const p of mockPlayer) expect(p.volume).toBe(1);
 });
 
 // Senza playsInSilentMode esplicito expo-audio su Android non suona nulla col telefono in silenzioso o vibrazione.
+// "via" = torna a tenere (anche senza riposo, la tenuta successiva parte subito), "riposo" = molla.
+test('ogni evento del timer ha il suo suono', () => {
+  expect(suonoPer('via', 3000)).toBe('via');
+  expect(suonoPer('cambio', 3000)).toBe('riposo');
+  expect(suonoPer('cambio', 0)).toBe('via');
+  expect(suonoPer('fine', 3000)).toBe('fine');
+});
+
 test('i bip si mescolano con l\'audio delle altre app e suonano anche col telefono in silenzioso', async () => {
   await inizializzaSuoni();
   expect(setAudioModeAsync).toHaveBeenCalledWith(expect.objectContaining({ interruptionMode: 'mixWithOthers', playsInSilentMode: true }));
@@ -44,10 +54,10 @@ test('i bip si mescolano con l\'audio delle altre app e suonano anche col telefo
 test('col muto i bip non suonano', async () => {
   await impostaMuto(true);
   mockPlay.mockClear();
-  suona('cambio');
+  suona('via');
   expect(mockPlay).not.toHaveBeenCalled();
   await impostaMuto(false);
-  suona('cambio');
+  suona('via');
   expect(mockPlay).toHaveBeenCalled();
 });
 

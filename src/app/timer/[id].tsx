@@ -11,7 +11,7 @@ import { esclusivo } from '../../esclusivo';
 import { annullaNotifica, chiediPermesso, impostaTimerAperto, programmaFine } from '../../notifiche';
 import { concludiSessione, nuovaSessione, scartaSessione, sistemaAttiva } from '../../sessione';
 import { normalizza, ripetizioneRaggiunta } from '../../storico';
-import { precaricaSuoni, suona } from '../../suoni';
+import { precaricaSuoni, suona, suonoPer } from '../../suoni';
 import { avanza, avvia, Evento, fineEsercizio, pausa, restanteMs, riprendi, StatoTimer } from '../../timer';
 import { Dolore, Esercizio, Sessione } from '../../tipi';
 import { colori, ImmagineEsercizio } from '../../ui';
@@ -70,7 +70,7 @@ export default function Timer() {
     const beep = (eventi: Evento[], fine: number) => {
       if (suonatoPer === fine) return;
       suonatoPer = fine;
-      for (const ev of eventi) suona(ev === 'fine' ? 'fine' : 'cambio');
+      for (const ev of eventi) suona(suonoPer(ev, riposo));
     };
     const passo = () => {
       const a = attRef.current;

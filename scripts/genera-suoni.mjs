@@ -1,4 +1,4 @@
-// Genera i due suoni dell'app: node scripts/genera-suoni.mjs
+// Genera i suoni dell'app: node scripts/genera-suoni.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const RATE = 44100;
@@ -27,6 +27,7 @@ function wav(campioni) {
 }
 
 mkdirSync('assets/suoni', { recursive: true });
-writeFileSync('assets/suoni/cambio.wav', wav(toni([[880, 150]])));
+writeFileSync('assets/suoni/via.wav', wav(toni([[740, 90], [988, 130]]))); // tieni: sale
+writeFileSync('assets/suoni/riposo.wav', wav(toni([[784, 160], [523, 260]]))); // molla: scende
 writeFileSync('assets/suoni/fine.wav', wav(toni([[660, 180], [880, 180], [1100, 180]])));
 console.log('ok');

@@ -1,8 +1,10 @@
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { caricaMuto, salvaMuto } from './archivio';
+import type { Evento } from './timer';
 
 const sorgenti = {
-  cambio: require('../assets/suoni/cambio.wav'),
+  via: require('../assets/suoni/via.wav'), // due note che salgono: tieni
+  riposo: require('../assets/suoni/riposo.wav'), // due note che scendono: molla
   fine: require('../assets/suoni/fine.wav'),
 };
 type Tipo = keyof typeof sorgenti;
@@ -21,8 +23,7 @@ function prendi(tipo: Tipo): AudioPlayer {
 
 // Da chiamare all'apertura del timer: caricare il file al primo beep lo fa arrivare in ritardo.
 export function precaricaSuoni(): void {
-  prendi('cambio');
-  prendi('fine');
+  for (const t of Object.keys(sorgenti) as Tipo[]) prendi(t);
 }
 
 let muto = false;
@@ -46,6 +47,12 @@ export async function impostaMuto(v: boolean): Promise<void> {
   toccato = true;
   muto = v;
   await salvaMuto(v);
+}
+
+// Senza riposo, dopo una tenuta ne parte subito un'altra: si torna a tenere, quindi "via".
+export function suonoPer(ev: Evento, riposoMs: number): Tipo {
+  if (ev === 'cambio') return riposoMs > 0 ? 'riposo' : 'via';
+  return ev;
 }
 
 export function suona(tipo: Tipo): void {
