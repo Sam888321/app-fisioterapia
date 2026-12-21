@@ -106,6 +106,15 @@ export function sessioniDelGiorno(sessioni: Sessione[], data: string): Sessione[
   return m.get(data) ?? [];
 }
 
+// Home: quante volte è stato fatto ogni esercizio quel giorno (interrotte comprese, le vecchie annullate no).
+export function volteOggi(sessioni: Sessione[], data: string): Record<string, number> {
+  const volte: Record<string, number> = {};
+  for (const s of sessioniDelGiorno(sessioni, data)) {
+    if (s.esito !== 'annullato') volte[s.esercizioId] = (volte[s.esercizioId] ?? 0) + 1;
+  }
+  return volte;
+}
+
 export function riquadriGiorno(esercizi: Esercizio[], sessioni: Sessione[], data: string, oggi: string): Riquadro[] {
   const delGiorno = sessioniDelGiorno(sessioni, data)
     .map((s) => normalizza(s, esercizi))

@@ -4,11 +4,11 @@ import { router, Stack, useFocusEffect } from 'expo-router';
 import { ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import { GestureResponderEvent, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { aggiornaSessione, caricaEsercizi, salvaTuttiEsercizi, SessioneAttiva, spostaInLista } from '../archivio';
+import { aggiornaSessione, caricaEsercizi, caricaSessioni, salvaTuttiEsercizi, SessioneAttiva, spostaInLista } from '../archivio';
 import { SceltaDolore } from '../componenti/Dolore';
 import { sottotitolo } from '../formato';
 import { sistemaAttiva } from '../sessione';
-import { giornoLocale, inPausa } from '../storico';
+import { giornoLocale, inPausa, volteOggi } from '../storico';
 import { Dolore, Esercizio } from '../tipi';
 import { colori, ImmagineEsercizio } from '../ui';
 import { TastoMuto } from '../componenti/TastoMuto';
@@ -16,6 +16,7 @@ import { TastoMuto } from '../componenti/TastoMuto';
 export default function Home() {
   const [esercizi, setEsercizi] = useState<Esercizio[]>([]);
   const [attiva, setAttiva] = useState<SessioneAttiva | null>(null);
+  const [volte, setVolte] = useState<Record<string, number>>({});
   const insets = useSafeAreaInsets();
   // Esercizio finito mentre eri fuori (es. tutore ad app chiusa): la Home chiede il dolore.
   // Solo se è in primo piano: con il Timer aperto sopra, la domanda la fa il Timer.
@@ -28,6 +29,7 @@ export default function Home() {
       setEsercizi(e);
       const { attiva: a, chiusa } = await sistemaAttiva(e, Date.now());
       setAttiva(a);
+      setVolte(volteOggi(await caricaSessioni(), giornoLocale(new Date()))); // dopo sistemaAttiva: include la sessione appena chiusa
       if (chiusa && inPrimoPiano.current) {
         setDolore(undefined);
         setChiedi(chiusa);
@@ -130,6 +132,7 @@ export default function Home() {
       onLayout={primo ? (e) => (altezza.current = e.nativeEvent.layout.height) : undefined}
     >
       {contenuto(item, pausa)}
+      {!!volte[item.id] && <Text style={s.volte}>×{volte[item.id]}</Text>}
       <Pressable
         style={s.modifica}
         onPress={() => router.push({ pathname: '/esercizio/[id]', params: { id: item.id } })}
@@ -218,6 +221,7 @@ const s = StyleSheet.create({
   nome: { fontSize: 18, fontWeight: '600', color: colori.testo, marginTop: 12, textAlign: 'center' },
   sotto: { fontSize: 15, color: colori.tenue, marginTop: 4 },
   modifica: { position: 'absolute', top: 10, right: 10, padding: 4 },
+  volte: { position: 'absolute', top: 12, left: 14, fontSize: 15, fontWeight: '700', color: colori.accento },
   vuoto: { textAlign: 'center', color: colori.tenue, fontSize: 16, marginTop: 40 },
   velo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center', padding: 24 },
   finestra: { backgroundColor: colori.barra, borderRadius: 18, padding: 20, alignItems: 'center' },

@@ -1,4 +1,4 @@
-import { coloreGiorno, coloriMese, giornoLocale, inPausa, mettiInPausa, misura, normalizza, riprendi, riquadriGiorno, ripetizioneRaggiunta, serie, tenutaFattaMs } from '../src/storico';
+import { coloreGiorno, coloriMese, giornoLocale, inPausa, mettiInPausa, misura, normalizza, riprendi, riquadriGiorno, ripetizioneRaggiunta, serie, tenutaFattaMs, volteOggi } from '../src/storico';
 import { Esercizio, Sessione } from '../src/tipi';
 
 const fless: Esercizio = { id: 'A', nome: 'Flessione dito', immagine: { tipo: 'icona', nome: 'x' }, ripetizioni: 10, tenutaSecondi: 5, riposoSecondi: 2, creatoIl: '2026-11-18' };
@@ -202,4 +202,19 @@ describe('pausa', () => {
     expect(serie(e2, ss, OGGI)).toBe(4);
     expect(coloriMese(e2, ss, 2026, 10, OGGI)['2026-11-15']).toBe('pausa');
   });
+});
+
+// Home: "×N" per esercizio. Le interrotte (Termina e salva) contano; le annullate (vecchie, fino alla 1.1.2) no.
+test('volteOggi conta completate e interrotte di quel giorno, non le annullate né gli altri giorni', () => {
+  const oggi = giornoLocale(new Date(inizio));
+  const ieri = new Date(t0 - 86400000).toISOString();
+  const sessioni = [
+    ses({ id: '1' }),
+    ses({ id: '2', esito: 'interrotto' }),
+    ses({ id: '3', esito: 'annullato' }),
+    ses({ id: '4', inizio: ieri }),
+    ses({ id: '5', esercizioId: 'B' }),
+  ];
+  expect(volteOggi(sessioni, oggi)).toEqual({ A: 2, B: 1 });
+  expect(volteOggi([], oggi)).toEqual({});
 });
