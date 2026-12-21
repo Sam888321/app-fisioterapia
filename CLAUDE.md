@@ -2,7 +2,7 @@
 
 App Android personale di Samu (non FOR J): timer programmabile per gli esercizi di fisioterapia del dito (N ripetizioni × T secondi di tenuta), con suoni, notifica di fine ad app chiusa e storico. Leggi anche `AGENTS.md` (regole Expo del template: SDK cambia spesso, consultare i docs versionati).
 
-## Contesto vivo (ultimo aggiornamento 2026-12-15)
+## Contesto vivo (ultimo aggiornamento 2026-12-21)
 
 **Repo:** GitHub personale di Samu, `https://github.com/Sam888321/app-fisioterapia` (remote `origin`), branch `main`. Commit senza alcuna attribuzione a Claude (niente `Co-Authored-By`). **Identità git:** il `git config` globale del PC è quello di lavoro (FOR J, GitLab); questo repo ha nome/email personali impostati in locale (`git config user.name/user.email`) — non toglierli e non committare con l'identità globale. Storia riscritta il 2026-11-24 per togliere l'email di lavoro dai commit, prima del primo push.
 
@@ -15,7 +15,7 @@ src/componenti/     Calendario, Barre, Striscia (vista Giorno), Dolore (4 faccin
 src/tipi.ts         tipi di dominio + validaEsercizio (Sessione con copia dei parametri, fine, restanteMs, obiettivo, dolore)
 src/timer.ts        macchina a stati del timer (pura, basata su timestamp)
 src/sessione.ts     chiusura sessione (completata/interrotta, una volta sola), scarto (Annulla), sistemaAttiva
-src/storico.ts      pura: normalizza (sessioni vecchie), indice per giorno, pause (inPausa/mettiInPausa/riprendi), riquadri, colori giorno, serie
+src/storico.ts      pura: normalizza (sessioni vecchie), indice per giorno, volteOggi (×N in Home), pause (inPausa/mettiInPausa/riprendi), riquadri, colori giorno, serie
 src/andamento.ts    pura: periodi e dati di Barre/Striscia
 src/riepilogo.ts    pura: testo da condividere
 src/backup.ts       pura: crea/valida il file di backup
@@ -58,7 +58,9 @@ Gotcha:
 - Il muto (`muto` in AsyncStorage) spegne solo i bip dell'app, non la notifica di fine (col timer aperto è già silenziosa). Non è nel backup.
 - Il timer si calcola da timestamp (`src/timer.ts`); la sessione attiva è salvata, e Home/Timer chiudono quella scaduta ad app chiusa (`src/sessione.ts`).
 
-**Stato (2026-12-15):** versione 1.6.0 su GitHub (pushata) e sul telefono di Samu, collaudata e approvata: suoni diversi per inizio riposo (bip più grave, 587 Hz × 180 ms a volume pieno, `riposo.wav`) e ripresa (il bip singolo di prima, 880 Hz, `via.wav`, anche dopo la preparazione e negli esercizi senza riposo); `cambio.wav` tolto. Scelti da Samu ascoltando varianti copiate sul telefono (`adb push` in Download, più veloce che ricompilare): le note salenti/scendenti e il doppio bip non gli piacevano, preferisce bip singoli. 105 test.
+**Stato (2026-12-21):** versione 1.7.0 committata (non pushata), sul telefono di Samu e approvata: in Home ogni riquadro mostra **×N** in alto a sinistra = sessioni di oggi dell'esercizio, completate + interrotte (Termina e salva), mai le annullate; nulla con 0. Samu ha chiesto esplicitamente di **non** mostrare il minimo/obiettivo ("su 6"): lo demoralizza. 106 test. Se adb dice `unauthorized`, Samu deve ridare Consenti sul telefono (capita dopo giorni senza collegarlo).
+
+**Stato precedente (2026-12-15):** versione 1.6.0 su GitHub (pushata) e sul telefono di Samu, collaudata e approvata: suoni diversi per inizio riposo (bip più grave, 587 Hz × 180 ms a volume pieno, `riposo.wav`) e ripresa (il bip singolo di prima, 880 Hz, `via.wav`, anche dopo la preparazione e negli esercizi senza riposo); `cambio.wav` tolto. Scelti da Samu ascoltando varianti copiate sul telefono (`adb push` in Download, più veloce che ricompilare): le note salenti/scendenti e il doppio bip non gli piacevano, preferisce bip singoli. 105 test.
 
 **Stato precedente (2026-12-09):** versione 1.5.2 su GitHub (pushata) e sul telefono di Samu, collaudata e approvata da Samu: APK `Fisioterapia-1.5.2.apk` installata sul telefono di Samu via adb e verificata col telefono in silenzioso (bip sentiti, `dumpsys audio` con `started`). La 1.5.0 e la 1.5.1 non suonavano con la suoneria in silenzioso/vibrazione (vedi Scelte non ovvie, `playsInSilentMode`). Contenuto della 1.5.x: i bip non fermano più musica/video (mixWithOthers), tasto muto in Home e nel Timer, corretto il primo bip muto dopo un avvio a freddo. 104 test.
 

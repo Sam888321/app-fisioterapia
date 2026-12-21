@@ -8,6 +8,7 @@ App in italiano, solo Android, distribuita come APK da installare a mano (niente
 
 - **Esercizi** con immagine (foto o icona), ripetizioni × tenuta, riposo tra le ripetizioni e un minimo di volte al giorno.
 - **Riordino** degli esercizi in Home: tieni premuto un riquadro e trascinalo dove vuoi.
+- In Home ogni riquadro mostra in alto a sinistra quante volte hai fatto l'esercizio oggi (**×2**), contando anche quelli terminati prima.
 - **Timer**:
   - 3 s per prepararsi, poi tenuta → riposo → tenuta, con un suono a ogni cambio (un bip quando si torna a tenere, un bip più grave quando inizia il riposo) e un suono finale. Il beep parte leggermente in anticipo, con un valore regolabile nelle Impostazioni, per compensare il ritardo dell'audio Android.
   - I suoni non fermano musica o video in sottofondo, e un tasto **muto** (altoparlante, in Home e nel timer) li spegne tutti: resta impostato finché non lo riattivi.
